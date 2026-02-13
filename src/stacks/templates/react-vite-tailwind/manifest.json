@@ -1,0 +1,22 @@
+{
+  "id": "react-vite-tailwind",
+  "name": "React + Vite + Tailwind CSS",
+  "description": "Template completo React 18 com Vite 5 e Tailwind CSS via CDN",
+  "version": "1.0.0",
+  "icon": "⚛️",
+  "tags": ["react", "vite", "tailwind", "frontend"],
+  "files": [
+    "package.json",
+    "vite.config.js",
+    "index.html",
+    "src/main.jsx",
+    "src/App.jsx",
+    "src/index.css",
+    "src/components/.gitkeep"
+  ],
+  "entryPoint": "src/App.jsx",
+  "scripts": {
+    "install": "npm install",
+    "dev": "npm run dev"
+  }
+}
