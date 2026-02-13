@@ -1,8 +1,42 @@
 import { useState, useRef, useEffect } from 'react';
 import { Send, ImagePlus, Loader2, Brain, Eye, FilePlus, FileEdit, Trash2, Check, AlertCircle, ChevronDown, ChevronRight } from 'lucide-react';
+import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter';
+import { dracula } from 'react-syntax-highlighter/dist/esm/styles/prism';
 import { useStore } from '../store';
 import { processUserMessage } from '../ai/orchestrator';
 import type { FileAction, ChatMessage } from '../types';
+
+// ── Detecta linguagem pela extensão do arquivo ──
+function detectLanguage(filePath: string): string {
+  const ext = filePath.split('.').pop()?.toLowerCase() || '';
+  const languageMap: { [key: string]: string } = {
+    'ts': 'typescript',
+    'tsx': 'typescript',
+    'js': 'javascript',
+    'jsx': 'javascript',
+    'py': 'python',
+    'java': 'java',
+    'cpp': 'cpp',
+    'c': 'c',
+    'cs': 'csharp',
+    'php': 'php',
+    'rb': 'ruby',
+    'go': 'go',
+    'rs': 'rust',
+    'sql': 'sql',
+    'html': 'html',
+    'css': 'css',
+    'scss': 'scss',
+    'json': 'json',
+    'yaml': 'yaml',
+    'yml': 'yaml',
+    'xml': 'xml',
+    'md': 'markdown',
+    'bash': 'bash',
+    'sh': 'bash',
+  };
+  return languageMap[ext] || 'text';
+}
 
 function renderMarkdown(text: string): string {
   return text
@@ -88,9 +122,9 @@ function ActionsMessage({ message }: { message: ChatMessage }) {
   };
 
   return (
-    <div className="animate-fade-in space-y-1">
+    <div className="animate-fade-in space-y-1 max-w-full" style={{ minWidth: 0 }}>
       {message.fileActions.map((action, i) => (
-        <div key={i} className="rounded-lg overflow-hidden border border-gray-100">
+        <div key={i} className="rounded-lg overflow-hidden border border-gray-100" style={{ minWidth: 0 }}>
           {/* Header da ação */}
           <button
             onClick={() => action.content && toggleExpand(action.path)}
@@ -98,14 +132,15 @@ function ActionsMessage({ message }: { message: ChatMessage }) {
             className={`w-full flex items-center gap-2 px-3 py-2 text-left transition ${
               action.content ? 'hover:bg-gray-50 cursor-pointer' : 'cursor-default'
             } ${expandedPath === action.path ? 'bg-gray-50' : 'bg-white'}`}
+            style={{ minWidth: 0 }}
           >
             <FileActionIcon action={action} />
-            
+
             <span className={`text-xs font-medium ${getStatusColor(action)}`}>
               {getActionLabel(action)}
             </span>
-            
-            <span className="text-xs text-gray-700 font-mono flex-1">
+
+            <span className="text-xs text-gray-700 font-mono flex-1 truncate" style={{ minWidth: 0 }}>
               {action.path}
             </span>
 
@@ -132,21 +167,40 @@ function ActionsMessage({ message }: { message: ChatMessage }) {
             )}
           </button>
 
-          {/* Código expandido com fundo verde */}
+          {/* Código expandido com syntax highlighting */}
           {expandedPath === action.path && action.content && (
-            <div className="bg-emerald-50 border-t border-emerald-100">
-              <pre className="p-3 text-xs font-mono overflow-x-auto max-h-64 overflow-y-auto">
-                <code className="text-gray-800 whitespace-pre">
-                  {action.content.split('\n').map((line, lineNum) => (
-                    <div key={lineNum} className="flex">
-                      <span className="text-emerald-400 w-8 text-right pr-3 select-none flex-shrink-0">
-                        {lineNum + 1}
-                      </span>
-                      <span className="flex-1">{line || ' '}</span>
-                    </div>
-                  ))}
-                </code>
-              </pre>
+            <div className="border-t overflow-hidden" style={{ minWidth: 0, backgroundColor: 'rgba(112, 200, 176, 0.61)' }}>
+              <div style={{
+                maxWidth: '100%',
+                width: '100%',
+                overflowX: 'auto',
+                overflowY: 'auto',
+                maxHeight: '16rem',
+                boxSizing: 'border-box'
+              }}>
+                <SyntaxHighlighter
+                  language={detectLanguage(action.path)}
+                  style={dracula}
+                  customStyle={{
+                    margin: 0,
+                    padding: '12px',
+                    fontSize: '12px',
+                    backgroundColor: 'transparent',
+                    minWidth: 0,
+                  }}
+                  showLineNumbers
+                  lineNumberStyle={{
+                    color: '#6B7280',
+                    paddingRight: '12px',
+                    minWidth: '40px',
+                    textAlign: 'right',
+                  }}
+                  wrapLines
+                  wrapLongLines
+                >
+                  {action.content}
+                </SyntaxHighlighter>
+              </div>
             </div>
           )}
         </div>

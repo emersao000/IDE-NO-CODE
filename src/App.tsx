@@ -65,7 +65,13 @@ export function App() {
 
   // Verificar conexão ao carregar
   useEffect(() => {
-    if (apiKey) {
+    // Carregar API Key da variável de ambiente se não tiver uma salva
+    const envApiKey = import.meta.env.VITE_DEEPSEEK_API_KEY;
+
+    if (!apiKey && envApiKey) {
+      setApiKey(envApiKey);
+      testApiConnection(envApiKey);
+    } else if (apiKey) {
       testApiConnection(apiKey);
     }
   }, []);
