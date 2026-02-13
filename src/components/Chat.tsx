@@ -122,9 +122,9 @@ function ActionsMessage({ message }: { message: ChatMessage }) {
   };
 
   return (
-    <div className="animate-fade-in space-y-1">
+    <div className="animate-fade-in space-y-1 max-w-full" style={{ minWidth: 0 }}>
       {message.fileActions.map((action, i) => (
-        <div key={i} className="rounded-lg overflow-hidden border border-gray-100">
+        <div key={i} className="rounded-lg overflow-hidden border border-gray-100" style={{ minWidth: 0 }}>
           {/* Header da ação */}
           <button
             onClick={() => action.content && toggleExpand(action.path)}
@@ -132,14 +132,15 @@ function ActionsMessage({ message }: { message: ChatMessage }) {
             className={`w-full flex items-center gap-2 px-3 py-2 text-left transition ${
               action.content ? 'hover:bg-gray-50 cursor-pointer' : 'cursor-default'
             } ${expandedPath === action.path ? 'bg-gray-50' : 'bg-white'}`}
+            style={{ minWidth: 0 }}
           >
             <FileActionIcon action={action} />
-            
+
             <span className={`text-xs font-medium ${getStatusColor(action)}`}>
               {getActionLabel(action)}
             </span>
-            
-            <span className="text-xs text-gray-700 font-mono flex-1">
+
+            <span className="text-xs text-gray-700 font-mono flex-1 truncate" style={{ minWidth: 0 }}>
               {action.path}
             </span>
 
@@ -168,23 +169,45 @@ function ActionsMessage({ message }: { message: ChatMessage }) {
 
           {/* Código expandido com syntax highlighting */}
           {expandedPath === action.path && action.content && (
-            <div className="border-t border-emerald-100 overflow-hidden">
-              <SyntaxHighlighter
-                language={detectLanguage(action.path)}
-                style={dracula}
-                className="!m-0 !p-3 !text-xs !max-h-64 overflow-x-auto overflow-y-auto"
-                showLineNumbers
-                lineNumberStyle={{
-                  color: '#6B7280',
-                  paddingRight: '12px',
-                  minWidth: '40px',
-                  textAlign: 'right',
-                }}
-                wrapLines
-                wrapLongLines
-              >
-                {action.content}
-              </SyntaxHighlighter>
+            <div className="border-t border-emerald-100 bg-emerald-50 overflow-hidden" style={{ minWidth: 0 }}>
+              <div style={{
+                maxWidth: '100%',
+                width: '100%',
+                overflowX: 'auto',
+                overflowY: 'auto',
+                maxHeight: '16rem',
+                boxSizing: 'border-box'
+              }}>
+                <SyntaxHighlighter
+                  language={detectLanguage(action.path)}
+                  style={{
+                    ...dracula,
+                    hljs: {
+                      ...dracula.hljs,
+                      background: 'transparent',
+                      color: dracula.hljs.color,
+                    }
+                  }}
+                  customStyle={{
+                    margin: 0,
+                    padding: '12px',
+                    fontSize: '12px',
+                    backgroundColor: 'transparent',
+                    minWidth: 0,
+                  }}
+                  showLineNumbers
+                  lineNumberStyle={{
+                    color: '#6B7280',
+                    paddingRight: '12px',
+                    minWidth: '40px',
+                    textAlign: 'right',
+                  }}
+                  wrapLines
+                  wrapLongLines
+                >
+                  {action.content}
+                </SyntaxHighlighter>
+              </div>
             </div>
           )}
         </div>
