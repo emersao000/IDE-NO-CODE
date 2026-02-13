@@ -1,8 +1,42 @@
 import { useState, useRef, useEffect } from 'react';
 import { Send, ImagePlus, Loader2, Brain, Eye, FilePlus, FileEdit, Trash2, Check, AlertCircle, ChevronDown, ChevronRight } from 'lucide-react';
+import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter';
+import { dracula } from 'react-syntax-highlighter/dist/esm/styles/prism';
 import { useStore } from '../store';
 import { processUserMessage } from '../ai/orchestrator';
 import type { FileAction, ChatMessage } from '../types';
+
+// ── Detecta linguagem pela extensão do arquivo ──
+function detectLanguage(filePath: string): string {
+  const ext = filePath.split('.').pop()?.toLowerCase() || '';
+  const languageMap: { [key: string]: string } = {
+    'ts': 'typescript',
+    'tsx': 'typescript',
+    'js': 'javascript',
+    'jsx': 'javascript',
+    'py': 'python',
+    'java': 'java',
+    'cpp': 'cpp',
+    'c': 'c',
+    'cs': 'csharp',
+    'php': 'php',
+    'rb': 'ruby',
+    'go': 'go',
+    'rs': 'rust',
+    'sql': 'sql',
+    'html': 'html',
+    'css': 'css',
+    'scss': 'scss',
+    'json': 'json',
+    'yaml': 'yaml',
+    'yml': 'yaml',
+    'xml': 'xml',
+    'md': 'markdown',
+    'bash': 'bash',
+    'sh': 'bash',
+  };
+  return languageMap[ext] || 'text';
+}
 
 function renderMarkdown(text: string): string {
   return text
@@ -132,21 +166,25 @@ function ActionsMessage({ message }: { message: ChatMessage }) {
             )}
           </button>
 
-          {/* Código expandido com fundo verde */}
+          {/* Código expandido com syntax highlighting */}
           {expandedPath === action.path && action.content && (
-            <div className="bg-emerald-50 border-t border-emerald-100 overflow-hidden">
-              <pre className="p-3 text-xs font-mono overflow-x-auto overflow-y-auto max-h-64 max-w-full">
-                <code className="text-gray-800 whitespace-pre-wrap break-words">
-                  {action.content.split('\n').map((line, lineNum) => (
-                    <div key={lineNum} className="flex gap-3">
-                      <span className="text-emerald-400 w-8 text-right pr-3 select-none flex-shrink-0">
-                        {lineNum + 1}
-                      </span>
-                      <span className="flex-1 min-w-0 block overflow-hidden">{line || ' '}</span>
-                    </div>
-                  ))}
-                </code>
-              </pre>
+            <div className="border-t border-emerald-100 overflow-hidden">
+              <SyntaxHighlighter
+                language={detectLanguage(action.path)}
+                style={dracula}
+                className="!m-0 !p-3 !text-xs !max-h-64 overflow-x-auto overflow-y-auto"
+                showLineNumbers
+                lineNumberStyle={{
+                  color: '#6B7280',
+                  paddingRight: '12px',
+                  minWidth: '40px',
+                  textAlign: 'right',
+                }}
+                wrapLines
+                wrapLongLines
+              >
+                {action.content}
+              </SyntaxHighlighter>
             </div>
           )}
         </div>
