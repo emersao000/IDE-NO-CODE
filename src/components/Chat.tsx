@@ -134,15 +134,15 @@ function ActionsMessage({ message }: { message: ChatMessage }) {
 
           {/* Código expandido com fundo verde */}
           {expandedPath === action.path && action.content && (
-            <div className="bg-emerald-50 border-t border-emerald-100">
-              <pre className="p-3 text-xs font-mono overflow-x-auto max-h-64 overflow-y-auto">
-                <code className="text-gray-800 whitespace-pre">
+            <div className="bg-emerald-50 border-t border-emerald-100 overflow-hidden">
+              <pre className="p-3 text-xs font-mono overflow-x-auto overflow-y-auto max-h-64 max-w-full">
+                <code className="text-gray-800 whitespace-pre-wrap break-words">
                   {action.content.split('\n').map((line, lineNum) => (
-                    <div key={lineNum} className="flex">
+                    <div key={lineNum} className="flex gap-3">
                       <span className="text-emerald-400 w-8 text-right pr-3 select-none flex-shrink-0">
                         {lineNum + 1}
                       </span>
-                      <span className="flex-1">{line || ' '}</span>
+                      <span className="flex-1 min-w-0 block overflow-hidden">{line || ' '}</span>
                     </div>
                   ))}
                 </code>
