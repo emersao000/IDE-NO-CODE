@@ -169,7 +169,7 @@ function ActionsMessage({ message }: { message: ChatMessage }) {
 
           {/* Código expandido com syntax highlighting */}
           {expandedPath === action.path && action.content && (
-            <div className="border-t border-emerald-900 overflow-hidden" style={{ minWidth: 0, backgroundColor: '#064E3B' }}>
+            <div className="border-t overflow-hidden" style={{ minWidth: 0, backgroundColor: 'rgba(112, 200, 176, 0.61)' }}>
               <div style={{
                 maxWidth: '100%',
                 width: '100%',
