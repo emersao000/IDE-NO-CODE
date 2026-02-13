@@ -180,14 +180,7 @@ function ActionsMessage({ message }: { message: ChatMessage }) {
               }}>
                 <SyntaxHighlighter
                   language={detectLanguage(action.path)}
-                  style={{
-                    ...dracula,
-                    hljs: {
-                      ...dracula.hljs,
-                      background: 'transparent',
-                      color: dracula.hljs.color,
-                    }
-                  }}
+                  style={dracula}
                   customStyle={{
                     margin: 0,
                     padding: '12px',
